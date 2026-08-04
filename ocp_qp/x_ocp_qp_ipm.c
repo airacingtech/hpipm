@@ -69,7 +69,7 @@ void OCP_QP_IPM_ARG_CREATE(struct OCP_QP_DIM *dim, struct OCP_QP_IPM_ARG *arg, v
 void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg)
 	{
 
-	REAL mu0, alpha_min, res_g_max, res_b_max, res_d_max, res_m_max, dual_gap_max, reg_prim, lam_min, t_min, tau_min, lam0_min, t0_min;
+	REAL mu0, alpha_min, res_g_max, res_b_max, res_d_max, res_m_max, dual_gap_max, reg_prim, lam_min, t_min, tau_min, lam0_min, t0_min, t0_rel_soft;
 	int iter_max, stat_max, pred_corr, cond_pred_corr, itref_pred_max, itref_corr_max, lq_fact, warm_start, abs_form, comp_res_exit, comp_res_pred, square_root_alg, comp_dual_sol_eq, split_step, var_init_scheme, t_lam_min, t0_init, update_fact_exit;
 
 	if(mode==SPEED_ABS)
@@ -95,6 +95,7 @@ void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg
 		tau_min = 1e-16;
 		lam0_min = 1e-9;
 		t0_min = 1e-9;
+		t0_rel_soft = 1e-1;
 		warm_start = 0;
 		abs_form = 1;
 		comp_dual_sol_eq = 0;
@@ -129,6 +130,7 @@ void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg
 		tau_min = 1e-16;
 		lam0_min = 1e-9;
 		t0_min = 1e-9;
+		t0_rel_soft = 1e-1;
 		warm_start = 0;
 		abs_form = 0;
 		comp_dual_sol_eq = 1;
@@ -163,6 +165,7 @@ void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg
 		tau_min = 1e-16;
 		lam0_min = 1e-9;
 		t0_min = 1e-9;
+		t0_rel_soft = 1e-1;
 		warm_start = 0;
 		abs_form = 0;
 		comp_dual_sol_eq = 1;
@@ -197,6 +200,7 @@ void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg
 		tau_min = 1e-16;
 		lam0_min = 1e-9;
 		t0_min = 1e-9;
+		t0_rel_soft = 1e-1;
 		warm_start = 0;
 		abs_form = 0;
 		comp_dual_sol_eq = 1;
@@ -238,6 +242,7 @@ void OCP_QP_IPM_ARG_SET_DEFAULT(enum HPIPM_MODE mode, struct OCP_QP_IPM_ARG *arg
 	OCP_QP_IPM_ARG_SET_TAU_MIN(&tau_min, arg);
 	OCP_QP_IPM_ARG_SET_LAM0_MIN(&lam0_min, arg);
 	OCP_QP_IPM_ARG_SET_T0_MIN(&t0_min, arg);
+	OCP_QP_IPM_ARG_SET_T0_REL_SOFT(&t0_rel_soft, arg);
 	OCP_QP_IPM_ARG_SET_WARM_START(&warm_start, arg);
 	arg->abs_form = abs_form;
 	OCP_QP_IPM_ARG_SET_COMP_DUAL_SOL_EQ(&comp_dual_sol_eq, arg);
@@ -341,6 +346,10 @@ void OCP_QP_IPM_ARG_SET(char *field, void *value, struct OCP_QP_IPM_ARG *arg)
 	else if(hpipm_strcmp(field, "t0_min"))
 		{
 		OCP_QP_IPM_ARG_SET_T0_MIN(value, arg);
+		}
+	else if(hpipm_strcmp(field, "t0_rel_soft"))
+		{
+		OCP_QP_IPM_ARG_SET_T0_REL_SOFT(value, arg);
 		}
 	else if(hpipm_strcmp(field, "split_step"))
 		{
@@ -544,6 +553,14 @@ void OCP_QP_IPM_ARG_SET_T0_MIN(REAL *value, struct OCP_QP_IPM_ARG *arg)
 
 
 
+void OCP_QP_IPM_ARG_SET_T0_REL_SOFT(REAL *value, struct OCP_QP_IPM_ARG *arg)
+	{
+	arg->t0_rel_soft = *value;
+	return;
+	}
+
+
+
 void OCP_QP_IPM_ARG_SET_SPLIT_STEP(int *value, struct OCP_QP_IPM_ARG *arg)
 	{
 	arg->split_step = *value;
@@ -593,6 +610,10 @@ void OCP_QP_IPM_ARG_GET(char *field, struct OCP_QP_IPM_ARG *arg, void *value)
 		{
 		OCP_QP_IPM_ARG_GET_T0_MIN(arg, value);
 		}
+	else if(hpipm_strcmp(field, "t0_rel_soft"))
+		{
+		OCP_QP_IPM_ARG_GET_T0_REL_SOFT(arg, value);
+		}
 	else 
 		{
 #ifdef EXT_DEP
@@ -621,6 +642,14 @@ void OCP_QP_IPM_ARG_GET_T0_MIN(struct OCP_QP_IPM_ARG *arg, REAL *value)
 
 
 
+void OCP_QP_IPM_ARG_GET_T0_REL_SOFT(struct OCP_QP_IPM_ARG *arg, REAL *value)
+	{
+	*value = arg->t0_rel_soft;
+	return;
+	}
+
+
+
 void OCP_QP_IPM_ARG_DEEPCOPY(struct OCP_QP_IPM_ARG *arg_s, struct OCP_QP_IPM_ARG *arg_d)
 	{
 	arg_d->mu0 = arg_s->mu0;
@@ -636,6 +665,7 @@ void OCP_QP_IPM_ARG_DEEPCOPY(struct OCP_QP_IPM_ARG *arg_s, struct OCP_QP_IPM_ARG
 	arg_d->tau_min = arg_s->tau_min;
 	arg_d->lam0_min = arg_s->lam0_min;
 	arg_d->t0_min = arg_s->t0_min;
+	arg_d->t0_rel_soft = arg_s->t0_rel_soft;
 	arg_d->iter_max = arg_s->iter_max;
 	arg_d->stat_max = arg_s->stat_max;
 	arg_d->pred_corr = arg_s->pred_corr;
@@ -1588,6 +1618,18 @@ void OCP_QP_IPM_GET_RIC_K_VEC(struct OCP_QP *qp, struct OCP_QP_IPM_ARG *arg, str
 
 
 
+// floor on a softened row's t at initialization
+static REAL SOFT_ROW_THRESHOLD(REAL d_lo, REAL mask_lo, REAL d_hi, REAL mask_hi, REAL rel_thr, REAL abs_thr)
+	{
+	REAL scale_lo = mask_lo==0.0 ? 0.0 : (d_lo<0 ? -d_lo : d_lo);
+	REAL scale_hi = mask_hi==0.0 ? 0.0 : (d_hi<0 ? -d_hi : d_hi);
+	REAL scale = scale_lo>scale_hi ? scale_lo : scale_hi;
+	REAL scaled_rel_thr = scale*rel_thr;
+	return scaled_rel_thr>abs_thr ? scaled_rel_thr : abs_thr;
+	}
+
+
+
 // with warm_start==2 also init dual variables
 void OCP_QP_INIT_VAR(struct OCP_QP *qp, struct OCP_QP_SOL *qp_sol, struct OCP_QP_IPM_ARG *arg, struct OCP_QP_IPM_WS *ws)
 	{
@@ -1850,6 +1892,10 @@ void OCP_QP_INIT_VAR(struct OCP_QP *qp, struct OCP_QP_SOL *qp_sol, struct OCP_QP
 				d_lg = qp->d[ii].pa+nb[ii];
 				d_ug = qp->d[ii].pa+2*nb[ii]+ng[ii];
 				d_ls = qp->d[ii].pa+2*nb[ii]+2*ng[ii];
+				d_lb_mask = qp->d_mask[ii].pa+0;
+				d_ub_mask = qp->d_mask[ii].pa+nb[ii]+ng[ii];
+				d_lg_mask = qp->d_mask[ii].pa+nb[ii];
+				d_ug_mask = qp->d_mask[ii].pa+2*nb[ii]+ng[ii];
 				lam_lb = qp_sol->lam[ii].pa+0;
 				lam_ub = qp_sol->lam[ii].pa+nb[ii]+ng[ii];
 				lam_lg = qp_sol->lam[ii].pa+nb[ii];
@@ -1901,25 +1947,26 @@ void OCP_QP_INIT_VAR(struct OCP_QP *qp, struct OCP_QP_SOL *qp_sol, struct OCP_QP
 				for(jj=0; jj<nb[ii]; jj++)
 					{
 	#if 1
-					if(t_lb[jj]<thr0)
+					REAL row_thr0 = idxs_rev[jj]!=-1 ? SOFT_ROW_THRESHOLD(d_lb[jj], d_lb_mask[jj], d_ub[jj], d_ub_mask[jj], arg->t0_rel_soft, thr0) : thr0;
+					if(t_lb[jj]<row_thr0)
 						{
-						if(t_ub[jj]<thr0)
+						if(t_ub[jj]<row_thr0)
 							{
 		//					ux[idxb[jj]] = 0.5*(d_lb[jj] + d_ub[jj]);
 							ux[idxb[jj]] = 0.5*(d_lb[jj] - d_ub[jj]);
-							t_lb[jj] = thr0;
-							t_ub[jj] = thr0;
+							t_lb[jj] = row_thr0;
+							t_ub[jj] = row_thr0;
 							}
 						else
 							{
-							t_lb[jj] = thr0;
-							ux[idxb[jj]] = d_lb[jj] + thr0;
+							t_lb[jj] = row_thr0;
+							ux[idxb[jj]] = d_lb[jj] + row_thr0;
 							}
 						}
-					else if(t_ub[jj]<thr0)
+					else if(t_ub[jj]<row_thr0)
 						{
-						t_ub[jj] = thr0;
-						ux[idxb[jj]] = - d_ub[jj] - thr0;
+						t_ub[jj] = row_thr0;
+						ux[idxb[jj]] = - d_ub[jj] - row_thr0;
 						}
 	#else
 					t_lb[jj] = 1.0;
@@ -1952,8 +1999,12 @@ void OCP_QP_INIT_VAR(struct OCP_QP *qp, struct OCP_QP_SOL *qp_sol, struct OCP_QP
 				for(jj=0; jj<ng[ii]; jj++)
 					{
 	#if 1
-					t_lg[jj] = thr0>t_lg[jj] ? thr0 : t_lg[jj];
-					t_ug[jj] = thr0>t_ug[jj] ? thr0 : t_ug[jj];
+					// softness of a general row is indexed past the box rows
+					REAL row_thr0 = idxs_rev[nb[ii]+jj]!=-1
+						? SOFT_ROW_THRESHOLD(d_lg[jj], d_lg_mask[jj], d_ug[jj], d_ug_mask[jj], arg->t0_rel_soft, thr0)
+						: thr0;
+					t_lg[jj] = row_thr0>t_lg[jj] ? row_thr0 : t_lg[jj];
+					t_ug[jj] = row_thr0>t_ug[jj] ? row_thr0 : t_ug[jj];
 	#else
 					t_lg[jj] = 1.0;
 					t_ug[jj] = 1.0;

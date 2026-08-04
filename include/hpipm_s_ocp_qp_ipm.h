@@ -71,6 +71,7 @@ struct s_ocp_qp_ipm_arg
 	float tau_min; // min value of barrier parameter
 	float lam0_min; // min value in lam vector at hot start initialization
 	float t0_min; // min value in t vector at hot start initialization
+	float t0_rel_soft; // min value in t of a softened row at initialization, relative to that row's bound magnitude
 	int iter_max; // exit cond in iter number
 	int stat_max; // iterations saved in stat
 	int pred_corr; // use Mehrotra's predictor-corrector IPM algirthm
@@ -192,6 +193,8 @@ void s_ocp_qp_ipm_arg_set_tau_min(float *value, struct s_ocp_qp_ipm_arg *arg);
 void s_ocp_qp_ipm_arg_set_lam0_min(float *value, struct s_ocp_qp_ipm_arg *arg);
 // min value of t in the hot start initialization
 void s_ocp_qp_ipm_arg_set_t0_min(float *value, struct s_ocp_qp_ipm_arg *arg);
+// min value in t of a softened row at initialization, relative to that row's bound magnitude
+void s_ocp_qp_ipm_arg_set_t0_rel_soft(float *value, struct s_ocp_qp_ipm_arg *arg);
 // set split step: 0 same step, 1 different step for primal and dual variables
 void s_ocp_qp_ipm_arg_set_split_step(int *value, struct s_ocp_qp_ipm_arg *arg);
 // variables initialization scheme
@@ -208,6 +211,8 @@ void s_ocp_qp_ipm_arg_get(char *field, struct s_ocp_qp_ipm_arg *arg, void *value
 void s_ocp_qp_ipm_arg_get_lam0_min(struct s_ocp_qp_ipm_arg *arg, float *value);
 //
 void s_ocp_qp_ipm_arg_get_t0_min(struct s_ocp_qp_ipm_arg *arg, float *value);
+//
+void s_ocp_qp_ipm_arg_get_t0_rel_soft(struct s_ocp_qp_ipm_arg *arg, float *value);
 //
 void s_ocp_qp_ipm_arg_deepcopy(struct s_ocp_qp_ipm_arg *arg_s, struct s_ocp_qp_ipm_arg *arg_d);
 
